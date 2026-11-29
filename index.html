@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тир-лист русско-турецких войн · История и котики</title>
+<meta name="description" content="Игра «История и котики»: расставь русско-турецкие войны по тир-листу и пройди тест.">
+<link rel="icon" href="assets/deco/heart.webp">
+<link rel="preload" href="assets/fonts/Lazydog.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: школьная игра бренда «История и котики» — дерзко, тепло, по делу
+   IDEA: коллаж-стикербук из брендбука: карточки, котики, рваная бумага, полутоновые вырезки
+   PICTURE: карточка войны почти во весь экран, затем доска тир-листа
+   COLOUR and TYPE: #262b69, #f46e16, #ffad00, #fff0e7, белый; Lazydog для голоса бренда, Nunito для текста
+   LAYOUT: сцена на весь экран + узкая боковая колонка с одной главной кнопкой */
+@font-face{font-family:Lazydog;src:url(assets/fonts/Lazydog.ttf) format("truetype");font-display:swap}
+:root{--navy:#262b69;--orange:#f46e16;--amber:#ffad00;--peach:#fff0e7;--t1:#f46e16;--t2:#f8a772;--t3:#fce6d7;--t4:#262b69;--line:#f3dccd;--hand:Lazydog,Nunito,sans-serif;--shadow:0 12px 30px -16px rgba(38,43,105,.4)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--navy);font:700 17px/1.45 Nunito,"Trebuchet MS",sans-serif;overflow-x:hidden;
+  background:var(--peach) radial-gradient(rgba(244,110,22,.13) 1.2px,transparent 1.5px) 0 0/22px 22px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.screen{display:none;min-height:100vh;position:relative}
+.screen.on{display:flex}
+.hand{font-family:var(--hand);font-weight:400;letter-spacing:.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;font-family:var(--hand);font-size:22px;letter-spacing:.5px;text-decoration:none;box-shadow:0 6px 0 rgba(38,43,105,.18),var(--shadow);transition:transform .12s,box-shadow .12s;white-space:nowrap}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(38,43,105,.18)}
+.btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+.b-or{background:var(--orange);color:#fff}
+.b-nv{background:var(--navy);color:#fff}
+.b-am{background:var(--amber);color:var(--navy)}
+.b-wh{background:#fff;color:var(--navy)}
+.big{min-height:62px;font-size:27px;padding:0 32px}
+.pill{display:inline-block;background:var(--orange);color:#fff;font-family:var(--hand);font-size:22px;border-radius:999px;padding:3px 16px 5px;transform:rotate(-2deg)}
+h1,h2,h3{margin:0;line-height:1.02;text-wrap:balance;font-family:var(--hand);font-weight:400}
+.deco{position:absolute;pointer-events:none;z-index:1;filter:drop-shadow(0 8px 10px rgba(38,43,105,.15))}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--hand);font-size:19px;line-height:1;color:var(--navy);text-decoration:none}
+.logo img{width:40px;height:40px;object-fit:cover;object-position:top;border-radius:50%;background:var(--peach)}
+
+/* ---------- старт ---------- */
+#start{align-items:center;justify-content:center;overflow:hidden;padding:40px 20px}
+.hero{position:relative;z-index:2;background:#fff;border-radius:44px;box-shadow:0 30px 60px -30px rgba(38,43,105,.45);padding:clamp(28px,5vw,60px);max-width:1080px;width:100%;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(46px,7vw,92px);line-height:.95}
+.hero h1 span{color:var(--orange);display:block}
+.hero p{margin:20px 0 26px;font-size:19px;max-width:30em}
+.actions{display:flex;flex-wrap:wrap;gap:14px}
+.catwrap{position:relative;justify-self:center;width:100%;max-width:380px}
+.arrowhero{position:absolute;width:150px;right:-10px;top:-70px;transform:rotate(-6deg);z-index:1}
+.bookshero{position:absolute;width:140px;left:-40px;bottom:-30px;transform:rotate(-6deg);z-index:3;filter:drop-shadow(0 10px 12px rgba(38,43,105,.2))}
+.hero .cat{position:relative;z-index:2;width:100%;filter:drop-shadow(0 18px 20px rgba(38,43,105,.18))}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.facts span{background:var(--peach);border-radius:999px;padding:4px 14px 6px;font-family:var(--hand);font-size:18px}
+.facts span:nth-child(2){transform:rotate(2deg)}.facts span:nth-child(3){background:var(--amber)}
+.s1{width:250px;left:-30px;bottom:-26px}
+.s2{width:150px;right:4vw;top:4vh;transform:rotate(12deg)}
+.s3{width:230px;right:-40px;bottom:12vh}
+.s4{width:120px;left:4vw;top:5vh;transform:rotate(-10deg)}
+.s5{width:200px;left:10vw;bottom:10vh;transform:rotate(-6deg);z-index:3}
+.s6{width:130px;right:13vw;bottom:2vh;transform:rotate(8deg);z-index:3}
+.s7{width:150px;left:44vw;top:1vh;transform:rotate(4deg)}
+
+/* ---------- игровые экраны ---------- */
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:14px;padding:12px;height:100vh}
+.side{position:relative;background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:18px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.side .cat{width:150px;align-self:center;margin-top:auto;margin-bottom:-18px;position:relative;z-index:2}
+.side .btn{width:100%}
+.side .big{font-size:25px;padding:0 14px}
+.count{font-family:var(--hand);font-size:44px;line-height:1;color:var(--orange)}
+.count small{font-size:24px;color:var(--navy)}
+.prog{display:flex;gap:4px}
+.prog b{flex:1;height:7px;border-radius:99px;background:var(--t3)}
+.prog b.done{background:var(--t2)}
+.prog b.now{background:var(--orange)}
+.muted{font-size:14px;opacity:.75;font-weight:700}
+.side h2{font-size:29px}
+.side .arrow{position:absolute;width:110px;right:-14px;top:150px;transform:rotate(-8deg);opacity:.95;pointer-events:none}
+
+/* ---------- карточка ---------- */
+.viewer{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.viewer .scroll{width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain;display:block;cursor:zoom-in;animation:pop .4s cubic-bezier(.2,1.3,.4,1);filter:drop-shadow(0 18px 30px rgba(38,43,105,.18))}
+.viewer.zoom .scroll{display:block;background:#fff;border-radius:28px}
+.viewer.zoom img{max-width:none;max-height:none;width:150%;cursor:zoom-out;animation:none}
+.zoombtn{position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 18px;font-size:19px;z-index:3}
+@keyframes pop{from{opacity:0;transform:translateY(16px) rotate(-1.5deg) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---------- тир-лист ---------- */
+.board{position:relative;background:#fff;border-radius:32px;box-shadow:var(--shadow);padding:clamp(14px,2vw,22px);display:flex;flex-direction:column;gap:12px;overflow:auto}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}
+.board h3{font-size:clamp(28px,3vw,40px)}
+.board h3 span{color:var(--orange)}
+.bhead img{height:46px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;flex:1 0 auto;min-height:150px}
+.lab{border-radius:22px;display:grid;place-items:center;font-family:var(--hand);--lf:27px;font-size:var(--lf);white-space:nowrap;text-align:center;padding:8px;position:relative;overflow:hidden}
+.lab::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.18) 1.3px,transparent 1.6px) 0 0/10px 10px;pointer-events:none}
+.zone{border-radius:22px;background:#fffaf6;border:2.5px dashed transparent;display:flex;flex-wrap:wrap;align-content:center;gap:12px;padding:12px;transition:background .15s,border-color .15s}
+.zone.pick{border-color:var(--line);cursor:pointer}
+.zone.pick:hover,.zone.over{background:var(--peach);border-color:var(--orange)}
+.r1 .lab{background:var(--t1);color:#fff}.r2 .lab{background:var(--t2);color:#fff}.r3 .lab{background:var(--t3);color:var(--navy)}.r4 .lab{background:var(--t4);color:#fff}
+.tok{width:136px;height:136px;flex:none;border-radius:20px;background:#fff;border:2.5px solid var(--line);box-shadow:0 6px 0 rgba(38,43,105,.08),0 8px 16px -8px rgba(38,43,105,.5);position:relative;padding:10px 10px 0;overflow:hidden;user-select:none;text-align:left}
+.tok:nth-child(odd){transform:rotate(-1.5deg)}.tok:nth-child(even){transform:rotate(1.5deg)}
+.tok b{display:block;font-family:var(--hand);font-weight:400;font-size:21px;line-height:1;color:var(--orange);white-space:nowrap}
+.tok small{display:block;font-size:12.5px;font-weight:900;line-height:1.15;margin-top:4px;position:relative;z-index:1}
+.tok img{position:absolute;right:-2px;bottom:-6px;height:66px;width:auto;max-width:84px;object-fit:contain;pointer-events:none}
+.tok.cur{border-color:var(--orange);cursor:grab;touch-action:none;animation:pulse 1.6s infinite}
+.tok.cur:active{cursor:grabbing}
+.tok.old{cursor:zoom-in}
+.tok.ghost{position:fixed;z-index:60;pointer-events:none;transform:rotate(-5deg) scale(1.08);animation:none;box-shadow:0 22px 30px -10px rgba(38,43,105,.55)}
+.tok.hole{opacity:.25;animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(244,110,22,.5)}50%{box-shadow:0 0 0 10px rgba(244,110,22,0)}}
+.tray{background:var(--peach);border-radius:22px;padding:14px 10px;display:grid;justify-items:center;gap:8px;text-align:center;min-height:200px;align-content:center}
+.tray p{margin:0;font-size:14px}
+.ok{font-family:var(--hand);font-size:24px;color:var(--orange);line-height:1.05}
+.keys{font-size:12px;opacity:.55}
+
+/* ---------- финал ---------- */
+#final,#quiz{padding:16px;align-items:flex-start;overflow:hidden}
+.wrap{max-width:1360px;margin:0 auto;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;position:relative;z-index:2}
+.congrats{position:sticky;top:16px;background:#fff;border-radius:32px;box-shadow:var(--shadow);padding:24px 22px;display:flex;flex-direction:column;gap:12px;text-align:center;overflow:hidden}
+.congrats h2{font-size:52px;color:var(--orange)}
+.congrats .cat{width:200px;align-self:center}
+.congrats .btn{width:100%}
+.congrats p{margin:0}
+.f1{width:150px;left:-30px;top:40vh;transform:rotate(-12deg)}
+.f2{width:200px;right:-40px;bottom:-20px}
+
+/* ---------- тест ---------- */
+.qcard{position:relative;z-index:2;max-width:920px;margin:12px auto;width:100%;background:#fff;border-radius:36px;box-shadow:var(--shadow);padding:clamp(22px,4vw,44px);display:flex;flex-direction:column;gap:18px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{height:12px;border-radius:99px;background:var(--t3);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--orange);transition:width .3s}
+.qcard h2.q{font-family:Nunito,sans-serif;font-weight:900;font-size:clamp(24px,3vw,32px);line-height:1.15}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:62px;padding:12px 18px;border-radius:20px;border:2.5px solid var(--line);background:#fffaf6;font-weight:800;font-size:18px;transition:border-color .12s,background .12s}
+.opt:hover:not([disabled]){border-color:var(--orange);background:var(--peach)}
+.opt i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--t3);font-style:normal;font-family:var(--hand);font-size:22px}
+.opt.right{border-color:#2e9e63;background:#e9f8ef}.opt.right i{background:#2e9e63;color:#fff}
+.opt.wrong{border-color:var(--navy);background:#eceefa}.opt.wrong i{background:var(--navy);color:#fff}
+.opt[disabled]{cursor:default}
+.expl{background:var(--peach);border-radius:20px;padding:14px 18px;font-size:16px;display:none}
+.expl.on{display:block}
+.expl b{font-family:var(--hand);font-weight:400;font-size:22px;color:var(--orange)}
+.qnav{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.score{font-family:var(--hand);font-size:clamp(70px,11vw,120px);color:var(--orange);line-height:1}
+.q1{width:170px;left:2vw;bottom:4vh;transform:rotate(-8deg)}
+.q2{width:150px;right:3vw;top:6vh;transform:rotate(10deg)}
+
+/* ---------- модалки ---------- */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(38,43,105,.6);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:28px;max-width:min(1300px,96vw);max-height:94vh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.mbox img{max-width:100%;max-height:76vh;width:auto;height:auto;display:block;border-radius:12px;align-self:center}
+.mrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--navy);color:#fff;font-family:var(--hand);font-size:22px;padding:10px 24px 12px;border-radius:999px;opacity:0;transition:.25s;z-index:90;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1100px){.s6{display:none}}
+@media (max-width:900px){
+  .stage{grid-template-columns:minmax(0,1fr);height:auto;min-height:100vh}
+  .viewer{height:auto;min-height:40vh}
+  .side .cat,.side .arrow{display:none}
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .congrats{position:static}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .catwrap{max-width:220px;order:-1}
+  .arrowhero,.bookshero{display:none}
+}
+@media (max-width:600px){
+  .row{grid-template-columns:82px minmax(0,1fr);min-height:112px}
+  .lab{--lf:14px;padding:4px;hyphens:manual}
+  .r1 .lab{font-size:12.5px!important;padding:2px}
+  .tok{width:100px;height:100px;padding:8px 8px 0}
+  .tok b{font-size:15px}.tok small{font-size:10.5px}.tok img{height:46px}
+  .btn{font-size:19px;padding:0 20px}
+  .big{font-size:23px}
+  .deco{display:none}
+  .bhead img{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- СТАРТ -->
+<section class="screen on" id="start">
+  <img class="deco s1" src="assets/deco/blobs.webp" alt="">
+  <img class="deco s2" src="assets/deco/heart.webp" alt="">
+  <img class="deco s3" src="assets/deco/cloud.webp" alt="">
+  <img class="deco s4" src="assets/deco/catphoto.webp" alt="">
+    <img class="deco s6" src="assets/deco/phone.webp" alt="">
+    <div class="hero">
+    <div>
+      <a class="logo" href="https://t.me/historyandcats" target="_blank" rel="noopener"><img src="assets/cats/glasses.webp" alt="">история и котики</a>
+      <h1 style="margin-top:18px">Тир-лист <span>русско-турецких</span> войн</h1>
+      <p>Восемь войн — от Азовских походов до 1877–1878 годов. Открывайте карточки по порядку и решайте, какая война — ДИНАСТИЯ, а какая — ☠️☠️☠️</p>
+      <div class="actions">
+        <button class="btn b-or big" id="go">Начать!</button>
+        <button class="btn b-wh big" id="resume" hidden>Продолжить</button>
+        <a class="btn b-nv big" href="https://t.me/historyandcats" target="_blank" rel="noopener">Наш телеграм</a>
+      </div>
+      <div class="facts"><span>8 карточек</span><span>4 уровня</span><span>тест на 30 вопросов</span></div>
+    </div>
+    <div class="catwrap"><img class="arrowhero" src="assets/deco/arrow.webp" alt=""><img class="cat" src="assets/cats/sparkle.webp" alt="Котик-талисман"><img class="bookshero" src="assets/deco/books.webp" alt=""></div>
+  </div>
+</section>
+
+<!-- КАРТОЧКА -->
+<section class="screen" id="card">
+  <div class="stage">
+    <div class="viewer" id="viewer">
+      <div class="scroll"><img id="cardImg" alt=""></div>
+          </div>
+    <aside class="side">
+      <a class="logo" href="https://t.me/historyandcats" target="_blank" rel="noopener"><img src="assets/cats/glasses.webp" alt="">история и котики</a>
+      <div class="prog" id="prog1"></div>
+      <div class="count" id="cnt1"></div>
+      <h2 id="cardTitle"></h2>
+      <div><span class="pill" id="cardYears"></span></div>
+            <button class="btn b-or big" id="toTier" style="margin-top:6px">В тир-лист!</button>
+      <button class="btn b-wh" id="zoom" style="font-size:19px">Увеличить</button>
+      <img class="cat" id="cardCat" alt="">
+    </aside>
+  </div>
+</section>
+
+<!-- ТИР-ЛИСТ -->
+<section class="screen" id="tier">
+  <div class="stage">
+    <div class="board" id="board"></div>
+    <aside class="side">
+      <a class="logo" href="https://t.me/historyandcats" target="_blank" rel="noopener"><img src="assets/cats/glasses.webp" alt="">история и котики</a>
+      <div class="prog" id="prog2"></div>
+      <div class="count" id="cnt2"></div>
+      <div class="tray" id="tray"></div>
+      <button class="btn b-wh" id="again" style="font-size:19px">Карточка ещё раз</button>
+      <button class="btn b-or big" id="next" disabled>Дальше</button>
+      <div class="keys">Клавиши 1–4 — уровень, Enter — дальше</div>
+      <img class="cat" id="tierCat" alt="">
+    </aside>
+  </div>
+</section>
+
+<!-- ФИНАЛ -->
+<section class="screen" id="final">
+  <img class="deco f2" src="assets/deco/blobs.webp" alt="">
+  <div class="wrap">
+    <div class="board" id="finalBoard"></div>
+    <aside class="congrats">
+      <img class="cat" src="assets/cats/heart.webp" alt="">
+      <h2>Тир-лист готов!</h2>
+      <p>Все восемь войн на своих местах. Поделитесь результатом или проверьте себя в тесте по карточкам.</p>
+      <button class="btn b-or big" id="share">Поделиться!</button>
+      <button class="btn b-am big" id="toQuiz">Практика теста</button>
+      <a class="btn b-nv" href="https://t.me/historyandcats" target="_blank" rel="noopener">Наш телеграм-канал</a>
+      <button class="btn b-wh" id="restart">Начать заново</button>
+    </aside>
+  </div>
+</section>
+
+<!-- ТЕСТ -->
+<section class="screen" id="quiz">
+  <img class="deco q1" src="assets/deco/books.webp" alt="">
+  <img class="deco q2" src="assets/deco/heart.webp" alt="">
+  <div class="qcard" id="qcard"></div>
+</section>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const TG='https://t.me/historyandcats';
+const WARS=[
+ {id:1,y:'1695–1696',n:'Азовские походы',t:'Азовские походы',cat:'glasses'},
+ {id:2,y:'1735–1739',n:'Русско-турецкая',t:'Русско-турецкая война',cat:'clock'},
+ {id:3,y:'1768–1774',n:'Русско-турецкая',t:'Русско-турецкая война',cat:'point'},
+ {id:4,y:'1787–1791',n:'Русско-турецкая',t:'Русско-турецкая война',cat:'coffee'},
+ {id:5,y:'1806–1812',n:'Русско-турецкая',t:'Русско-турецкая война',cat:'paper'},
+ {id:6,y:'1828–1829',n:'Русско-турецкая',t:'Русско-турецкая война',cat:'barbell'},
+ {id:7,y:'1853–1856',n:'Крымская война',t:'Крымская война',cat:'lying'},
+ {id:8,y:'1877–1878',n:'Русско-турецкая',t:'Русско-турецкая война',cat:'books'}];
+const TIERS=[{k:'r1',n:'ДИНАСТИЯ',c:'#f46e16',tc:'#fff',fs:'.8em',cf:25},{k:'r2',n:'Хорошо',c:'#f8a772',tc:'#fff',fs:'1em',cf:28},{k:'r3',n:'Терпимо',c:'#fce6d7',tc:'#262b69',fs:'1em',cf:28},{k:'r4',n:'☠️☠️☠️',c:'#262b69',tc:'#fff',fs:'.95em',cf:30}];
+const KEY='rtw-tierlist-v1';
+const $=s=>document.querySelector(s);
+let S={i:0,place:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v.i==='number')S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const war=()=>WARS[S.i];
+const catSrc=n=>`assets/cats/${n}.webp`;
+const cardSrc=id=>`assets/cards/war${id}.webp`;
+
+// предзагрузка карточек
+WARS.forEach(w=>{const im=new Image();im.src=cardSrc(w.id)});
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2000)}
+function prog(){return WARS.map((w,i)=>`<b class="${i<S.i?'done':i===S.i?'now':''}"></b>`).join('')}
+
+// ---------- старт ----------
+const hasProgress=()=>S.i>0||Object.keys(S.place).length>0;
+$('#resume').hidden=!hasProgress();
+if(hasProgress())$('#go').textContent='Начать заново';
+$('#go').onclick=()=>{S={i:0,place:{}};save();openCard()};
+$('#resume').onclick=()=>{S.i>=WARS.length?openFinal():S.place[war().id]?openTier():openCard()};
+
+// ---------- карточка ----------
+function openCard(){
+  const w=war();
+  $('#prog1').innerHTML=prog();
+  $('#cnt1').innerHTML=`${S.i+1}<small> / ${WARS.length}</small>`;
+  $('#cardTitle').textContent=w.t;
+  $('#cardYears').textContent=w.y+' гг.';
+  const img=$('#cardImg');img.src=cardSrc(w.id);img.alt=`Карточка: ${w.t}, ${w.y}`;
+  $('#cardCat').src=catSrc(w.cat);
+  $('#viewer').classList.remove('zoom');$('#zoom').textContent='Увеличить';
+  show('card');$('#toTier').focus();
+}
+function toggleZoom(){const v=$('#viewer');v.classList.toggle('zoom');$('#zoom').textContent=v.classList.contains('zoom')?'Уменьшить':'Увеличить'}
+$('#zoom').onclick=toggleZoom;$('#cardImg').onclick=toggleZoom;
+$('#toTier').onclick=openTier;
+
+// ---------- тир-лист ----------
+const tok=(w,cls)=>`<div class="tok ${cls}" data-id="${w.id}" tabindex="0" role="button" aria-label="${w.t}, ${w.y}"><b>${w.y}</b><small>${w.n}</small><img src="${catSrc(w.cat)}" alt=""></div>`;
+function boardHTML(title,live){
+  const cur=war()&&war().id;
+  return `<div class="bhead"><h3>${title} <span>русско-турецких войн</span></h3><img src="assets/deco/arrow.webp" alt=""></div>`+TIERS.map((t,ti)=>{
+    const items=WARS.filter(w=>S.place[w.id]===ti&&(w.id!==cur||!live)).map(w=>tok(w,'old')).join('')
+      +(live&&S.place[cur]===ti?tok(war(),'cur'):'');
+    return `<div class="row ${t.k}"><div class="lab" style="font-size:calc(var(--lf) * ${parseFloat(t.fs)})">${t.h||t.n}</div><div class="zone${live?' pick':''}" data-t="${ti}">${items}</div></div>`}).join('');
+}
+function renderTier(){
+  const w=war(),placed=S.place[w.id]!==undefined;$('#tierCat').src=catSrc(w.cat);
+  $('#board').innerHTML=boardHTML('Тир-лист',true);
+  $('#prog2').innerHTML=prog();
+  $('#cnt2').innerHTML=`${S.i+1}<small> / ${WARS.length}</small>`;
+  $('#tray').innerHTML=placed
+    ?`<div class="ok">Стоит в «${TIERS[S.place[w.id]].n}»!</div><p>Можно передвинуть на другой уровень или жать «Дальше».</p>`
+    :`${tok(w,'cur')}<p>Перетащите карточку на уровень или просто нажмите на него</p>`;
+  const last=S.i===WARS.length-1;
+  $('#next').textContent=last?'К итогам':'Дальше';
+  $('#next').disabled=!placed;
+}
+function openTier(){renderTier();show('tier')}
+function place(ti){S.place[war().id]=ti;save();renderTier();toast(`Поставлено: «${TIERS[ti].n}»`);$('#next').focus()}
+function next(){if(S.place[war().id]===undefined)return;S.i++;save();S.i>=WARS.length?openFinal():openCard()}
+$('#next').onclick=next;
+$('#again').onclick=()=>preview(war().id);
+
+// клики по уровням и старым карточкам
+document.addEventListener('click',e=>{
+  if(!$('#tier').classList.contains('on')&&!$('#final').classList.contains('on'))return;
+  const old=e.target.closest('.tok.old');if(old){preview(+old.dataset.id);return}
+  if(e.target.closest('.tok.cur'))return;
+  const z=e.target.closest('#board .zone');if(z&&!drag.moved)place(+z.dataset.t);
+});
+document.addEventListener('keydown',e=>{
+  if($('#modal').classList.contains('on')){if(e.key==='Escape')closeModal();return}
+  if($('#tier').classList.contains('on')){
+    if(/^[1-4]$/.test(e.key)){place(+e.key-1);return}
+    if(e.key==='Enter'&&!$('#next').disabled&&!e.target.closest('.tok,.zone,button,a')){next();e.preventDefault()}
+  }
+  if($('#card').classList.contains('on')&&e.key==='Enter'&&!e.target.closest('button,a')){openTier();return}
+  const t=e.target.closest&&e.target.closest('.tok.old');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();preview(+t.dataset.id)}
+});
+
+// перетаскивание (мышь и палец)
+const drag={on:false,moved:false};
+document.addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tok.cur');if(!t||e.button>0)return;
+  const r=t.getBoundingClientRect();
+  Object.assign(drag,{on:true,moved:false,el:t,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,g:null});
+  e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag.on)return;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+    drag.moved=true;drag.g=drag.el.cloneNode(true);drag.g.classList.add('ghost');document.body.append(drag.g);drag.el.classList.add('hole')}
+  drag.g.style.left=e.clientX-drag.dx+'px';drag.g.style.top=e.clientY-drag.dy+'px';
+  document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));
+  const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board .zone');if(z)z.classList.add('over');
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag.on)return;drag.on=false;
+  if(drag.g)drag.g.remove();
+  document.querySelectorAll('.zone.over').forEach(z=>z.classList.remove('over'));
+  if(drag.moved){const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('#board .zone');
+    z?place(+z.dataset.t):renderTier();setTimeout(()=>drag.moved=false,0)}
+});
+document.addEventListener('pointercancel',()=>{if(drag.g)drag.g.remove();drag.on=false;drag.moved=false;if($('#tier').classList.contains('on'))renderTier()});
+
+// ---------- модалка ----------
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on');$('#mbox').querySelector('button')?.focus()}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
+function preview(id){const w=WARS.find(x=>x.id===id);
+  modal(`<div class="mrow" style="justify-content:space-between;align-items:center"><b style="font-size:20px">${w.t}, ${w.y}</b><button class="btn b-or" data-close>Закрыть</button></div><img src="${cardSrc(id)}" alt="Карточка: ${w.t}, ${w.y}">`)}
+
+// ---------- финал ----------
+function openFinal(){S.i=WARS.length;save();$('#finalBoard').innerHTML=boardHTML('Мой тир-лист',false);show('final')}
+$('#restart').onclick=()=>{S={i:0,place:{}};save();openCard()};
+$('#toQuiz').onclick=startQuiz;
+
+// картинка тир-листа для «поделиться»
+async function makeImage(){
+  try{await document.fonts.load('40px Lazydog');await document.fonts.ready}catch(e){}
+  const W=1200,P=48,RH=170,top=190,H=top+RH*4+16*3+120;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const rr=(x,y,w,h,r,f)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill()};
+  g.fillStyle='#fff0e7';g.fillRect(0,0,W,H);
+  rr(24,24,W-48,H-48,36,'#ffffff');
+  g.fillStyle='#262b69';g.font='58px Lazydog, Nunito, sans-serif';g.fillText('Мой тир-лист',P+12,P+70);
+  g.fillStyle='#f46e16';g.font='38px Lazydog, Nunito, sans-serif';g.fillText('русско-турецких войн',P+12,P+114);
+  rr(W-P-290,P+40,278,50,25,'#f46e16');g.fillStyle='#fff';g.font='26px Lazydog, Nunito, sans-serif';g.textAlign='center';g.fillText('история и котики',W-P-151,P+74);g.textAlign='left';
+  TIERS.forEach((t,ti)=>{
+    const y=top+ti*(RH+16);
+    rr(P,y,150,RH,22,t.c);g.fillStyle=t.tc;g.font=`${t.cf}px Lazydog, Nunito, sans-serif`;g.textAlign='center';g.fillText(t.n,P+75,y+RH/2+9);g.textAlign='left';
+    rr(P+164,y,W-2*P-164,RH,22,'#fffaf6');
+    WARS.filter(w=>S.place[w.id]===ti).forEach((w,k)=>{
+      const x=P+178+k*172,yy=y+14,s=142;
+      if(x+s>W-P)return;
+      g.save();g.shadowColor='rgba(38,43,105,.25)';g.shadowBlur=12;g.shadowOffsetY=4;rr(x,yy,s,s,18,'#fff');g.restore();
+      g.strokeStyle='#f3dccd';g.lineWidth=2;g.beginPath();g.roundRect(x,yy,s,s,18);g.stroke();
+      g.fillStyle='#f46e16';g.font='23px Lazydog, Nunito, sans-serif';g.fillText(w.y,x+12,yy+34);g.fillStyle='#262b69';
+      g.font='900 15px Nunito, sans-serif';const words=w.n.split(' ');g.fillText(words[0],x+12,yy+58);if(words[1])g.fillText(words[1],x+12,yy+76);
+    });
+  });
+  g.fillStyle='#262b69';g.font='28px Lazydog, Nunito, sans-serif';g.fillText('собери свой тир-лист · t.me/historyandcats',P+12,H-56);
+  // котики на плитках
+  const imgs=await Promise.all(WARS.map(w=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=catSrc(w.cat)})));
+  TIERS.forEach((t,ti)=>{const y=top+ti*(RH+16);WARS.filter(w=>S.place[w.id]===ti).forEach((w,k)=>{const x=P+178+k*172,im=imgs[w.id-1];if(im&&x+142<=W-P){const h=68,ww=h*im.width/im.height;g.drawImage(im,x+142-ww+2,y+14+142-h,ww,h)}})});
+  return c;
+}
+function tierText(){return 'Мой тир-лист русско-турецких войн («История и котики»):\n'+TIERS.map((t,ti)=>`${t.n}: ${WARS.filter(w=>S.place[w.id]===ti).map(w=>w.y).join(', ')||'—'}`).join('\n')+'\n'+TG}
+$('#share').onclick=async()=>{
+  const c=await makeImage();const url=c.toDataURL('image/png');
+  modal(`<img src="${url}" alt="Картинка тир-листа"><div class="mrow"><button class="btn b-wh" data-close>Закрыть</button><button class="btn b-nv" id="cpy">Скопировать текстом</button><button class="btn b-am" id="dl">Скачать картинку</button><button class="btn b-or" id="sh">Поделиться</button></div>`);
+  $('#dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='tier-list-istoriya-i-kotiki.png';document.body.append(a);a.click();a.remove()};
+  $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText(tierText());toast('Текст скопирован')}catch(e){toast('Не получилось скопировать')}};
+  $('#sh').onclick=async()=>{
+    try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'tier-list.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Мой тир-лист русско-турецких войн',text:tierText()});return}
+      if(navigator.share){await navigator.share({title:'Мой тир-лист русско-турецких войн',text:tierText()});return}
+      await navigator.clipboard.writeText(tierText());toast('Текст тир-листа скопирован — вставьте его в сообщение')}
+    catch(e){if(e&&e.name!=='AbortError')toast('Поделиться не вышло — скачайте картинку')}
+  };
+};
+
+// ---------- тест ----------
+// первый вариант ответа — правильный; варианты перемешиваются при показе
+const Q=[
+ [1,'Почему первый Азовский поход 1695 г. закончился неудачей?',['У России не было флота, чтобы блокировать крепость','Армию разбили под Ставучанами','Против России выступила Австро-Венгрия','Поход сорвало восстание в Москве'],'Четыре месяца осады не дали результата: без флота Азов получал помощь с моря.'],
+ [1,'Где зимой перед вторым Азовским походом построили новую верфь и галеры?',['На реке Воронеж','В Архангельске','В Таганроге','В Туле'],'Верфь на реке Воронеж позволила построить галеры и блокировать Азов полностью.'],
+ [1,'Когда Азов окончательно сдался?',['19 июля 1696 г.','Летом 1695 г.','В 1700 г.','В 1739 г.'],'Второй поход 1696 г. закончился сдачей Азова 19 июля.'],
+ [1,'Каким договором Азов был закреплён за Россией после Азовских походов?',['Константинопольским миром 1700 г.','Белградским миром 1739 г.','Ясским миром 1791 г.','Бухарестским миром 1812 г.'],'Константинопольский мир с Турцией 1700 г. (на 30 лет): Азов у России.'],
+ [1,'Какая из причин Азовских походов связана с «потешными» полками?',['Пётр I хотел проверить их в реальных боевых действиях','Их требовали распустить по условиям Священной лиги','Полки взбунтовались и требовали войны','Полки охраняли купцов на Чёрном море'],'Одна из причин: Пётр I стремился проверить свои потешные полки в реальном бою.'],
+ [2,'Кто разгромил турецко-крымское войско в сражении под Ставучанами в 1739 г.?',['Миних','Ласси','Румянцев','Суворов'],'1739 г. — сражение под Ставучанами: Миних разгромил турецко-крымское войско.'],
+ [2,'Чем закончились вторжения армии Ласси в Крым в 1737 и 1738 гг.?',['Отступлением с потерями','Присоединением Крыма к России','Взятием Бахчисарая и миром','Взятием Измаила'],'В 1737 и 1738 гг. армии Ласси вторгались в Крым, но отступали с потерями.'],
+ [2,'Что Россия обязалась сделать по Белградскому миру 1739 г.?',['Срыть укрепления Азова и не держать там флот','Вернуть Турции Азов','Отдать Турции Запорожье','Признать независимость Крымского ханства'],'Россия вернула Турции все крепости, кроме Азова, обязалась срыть его укрепления и не держать там флот.'],
+ [2,'Какую крепость русские войска заняли в 1737 г.?',['Очаков','Азов','Измаил','Хотин'],'1736 г. — занят Азов, 1737 г. — занят Очаков.'],
+ [3,'Что произошло в Чесменской бухте 25–26 июня 1770 г.?',['Сожжён весь турецкий флот','Подписан мирный договор','Русский флот потерпел поражение','Взята крепость Измаил'],'Битва в Чесменской бухте: русский флот сжёг весь турецкий флот.'],
+ [3,'Кто командовал русской армией в сражении при Кагуле 21 июля 1770 г.?',['П.А. Румянцев','А.В. Суворов','Б.К. Миних','М.И. Кутузов'],'При Кагуле П.А. Румянцев разбил 150-тысячную турецкую армию, имея 27 тысяч.'],
+ [3,'Кто правил Речью Посполитой накануне войны 1768–1774 гг., вызывая недовольство Турции?',['Станислав Понятовский — ставленник России','Ян Собеский','Август Сильный','Стефан Баторий'],'Османскую империю раздражало влияние России в Речи Посполитой, где правил её ставленник Станислав Понятовский.'],
+ [3,'Что признала Турция по Кючук-Кайнарджийскому миру 1774 г.?',['Независимость Крымского ханства','Присоединение Крыма к России','Протекторат России над Восточной Грузией','Автономию Греции'],'По Кючук-Кайнарджийскому миру Крымское ханство стало независимым от Турции.'],
+ [4,'Чьей победой стало взятие Измаила в декабре 1790 г.?',['А.В. Суворова','П.А. Румянцева','Ф.Ф. Ушакова','Г.А. Потёмкина в одиночку'],'Декабрь 1790 г. — взятие Измаила, победа Суворова.'],
+ [4,'Кто отличился при штурме Измаила?',['М.И. Кутузов','М.Д. Скобелев','П.С. Нахимов','И.В. Гурко'],'На карточке отмечено: при штурме Измаила отличился М.И. Кутузов.'],
+ [4,'Где Ф.Ф. Ушаков одержал победу 31 июля 1791 г.?',['У мыса Калиакрия','В Синопской бухте','В Чесменской бухте','В Наваринской бухте'],'1791 г. — победа Ушакова у мыса Калиакрия (а в 1790 г. — у острова Тендра).'],
+ [4,'Какие земли уступила Турция России по Ясскому миру 1791 г.?',['Между Южным Бугом и Днестром','Между Днестром и Прутом (Бессарабию)','Побережье Кавказа от Анапы до Поти','Карс, Ардаган и Батум'],'Ясский мир: Турция подтвердила присоединение Крыма и уступила земли между Южным Бугом и Днестром.'],
+ [4,'Что такое «Греческий проект» Екатерины II?',['План раздела Османской империи','План поддержки греческих купцов','Проект нового флота на Чёрном море','Договор с Грецией о союзе'],'Греческий проект — план Екатерины II по разделу Османской империи.'],
+ [5,'Кто стал главнокомандующим русской армией в 1811 г.?',['М.И. Кутузов','А.В. Суворов','П.И. Багратион','И.И. Дибич'],'1811 г. — главнокомандующим армией стал М.И. Кутузов.'],
+ [5,'Кто одержал победы в Дарданелльском и Афонском морских сражениях 1807 г.?',['Адмирал Д.Н. Сенявин','Адмирал Ф.Ф. Ушаков','Вице-адмирал П.С. Нахимов','Вице-адмирал В.А. Корнилов'],'1807 г. — победы в Дарданелльском и Афонском сражениях, адмирал Д.Н. Сенявин.'],
+ [5,'Что приобрела Россия по Бухарестскому миру 1812 г.?',['Бессарабию','Крым','Карс и Ардаган','Дельту Дуная'],'Бухарестский мир (май 1812 г.): Россия приобрела Бессарабию и участок кавказского побережья с Сухумом.'],
+ [6,'Что произошло в Наваринской бухте 8 (20) октября 1827 г.?',['Уничтожен турецкий флот','Подписана Лондонская конвенция','Русские войска взяли Адрианополь','Турки сожгли русскую эскадру'],'Битва в Наваринской бухте: турецкий флот уничтожен.'],
+ [6,'Какое побережье получила Россия по Адрианопольскому миру 1829 г.?',['Кавказа от Анапы до Поти','Крыма от Керчи до Евпатории','Азовского моря у Таганрога','Болгарии от Варны до Бургаса'],'Адрианопольский мир: Россия получила побережье Кавказа от Анапы до Поти и дельту Дуная.'],
+ [7,'Что стало поводом к Крымской войне?',['«Спор о ключах» от святынь в Вифлееме и Иерусалиме','Восстание в Болгарии','Убийство русского посла','Греческое восстание 1821 г.'],'Православное и католическое духовенство спорило о ключах от церкви Рождества Христова и храма Гроба Господня.'],
+ [7,'Кто командовал русским флотом в Синопском бою 18 ноября 1853 г.?',['Вице-адмирал П.С. Нахимов','Адмирал Ф.Ф. Ушаков','Адмирал Д.Н. Сенявин','Контр-адмирал В.И. Истомин'],'Синопский бой: вице-адмирал П.С. Нахимов полностью уничтожил турецкий флот.'],
+ [7,'Какое главное условие Парижского мира 1856 г.?',['«Нейтрализация» Чёрного моря','Независимость Сербии','Передача России Карса','Автономия Греции'],'России и Турции запрещалось иметь флот на Чёрном море, срыты крепости и арсеналы.'],
+ [8,'Какая из причин войны 1877–1878 гг. связана с Крымской войной?',['Желание взять реванш за поражение','Спор о ключах','Греческий проект','Потешные полки'],'Причины: отмена нейтрализации Чёрного моря и желание взять реванш за поражение в Крымской войне.'],
+ [8,'Кто взял Шипкинский перевал летом 1877 г.?',['И.В. Гурко','М.Д. Скобелев','Ф.Ф. Радецкий','М.Т. Лорис-Меликов'],'Лето 1877 г.: И.В. Гурко взял Шипкинский перевал, открыв дорогу на Стамбул.'],
+ [8,'Кто отличился при осаде Плевны?',['М.Д. Скобелев','И.В. Гурко','М.И. Кутузов','И.Ф. Паскевич'],'Июль–ноябрь 1877 г.: осада Плевны, отличился М.Д. Скобелев.'],
+ [8,'Что Берлинский трактат 1878 г. решил о Боснии и Герцеговине?',['Передал под управление Австро-Венгрии','Сделал независимым государством','Присоединил к Сербии','Оставил автономной провинцией'],'По Сан-Стефанскому миру Босния и Герцеговина стала автономной, а Берлинский трактат передал её под управление Австро-Венгрии.']];
+let QZ=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQuiz(){QZ={list:shuf(Q).map(q=>({w:q[0],q:q[1],o:shuf(q[2].map((t,k)=>({t,ok:k===0}))),e:q[3]})),k:0,score:0};drawQ();show('quiz')}
+function drawQ(){
+  const z=QZ,q=z.list[z.k],w=WARS[q.w-1];
+  $('#qcard').innerHTML=`<div class="qtop"><span class="pill">Вопрос ${z.k+1} из ${z.list.length}</span><span class="muted">${w.t}, ${w.y} · верно: ${z.score}</span></div>
+  <div class="bar"><i style="width:${z.k/z.list.length*100}%"></i></div>
+  <h2 class="q">${q.q}</h2>
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><i>${'абвг'[i]}</i><span>${o.t}</span></button>`).join('')}</div>
+  <div class="expl" id="expl"></div>
+  <div class="qnav"><button class="btn b-wh" id="qExit">К тир-листу</button><button class="btn b-or" id="qNext" hidden>${z.k===z.list.length-1?'Результат':'Следующий вопрос'}</button></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  $('#qExit').onclick=openFinal;$('#qNext').onclick=()=>{z.k++;z.k<z.list.length?drawQ():result()};
+}
+function answer(i){
+  const z=QZ,q=z.list[z.k],ok=q.o[i].ok;if(ok)z.score++;
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j].ok)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+  const ex=$('#expl');ex.innerHTML=`<b>${ok?'Верно!':'Не совсем.'}</b> ${q.e}`;ex.classList.add('on');
+  $('#qNext').hidden=false;$('#qNext').focus();
+}
+function result(){
+  const z=QZ,n=z.list.length,p=z.score/n;
+  const [cat,msg]=p>=.9?['sparkle','Блестяще! Карточки выучены — можно сдавать ЕГЭ хоть завтра.']:p>=.7?['barbell','Хороший результат! Ещё немного практики — и будет идеально.']:p>=.5?['coffee','Неплохо, но стоит ещё раз пролистать карточки.']:['paper','Время повторить карточки — и попробовать снова!'];
+  $('#qcard').innerHTML=`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center">
+    <div><span class="pill">Тест завершён</span><div class="score" style="margin:16px 0 8px">${z.score} / ${n}</div><h2>${msg}</h2></div>
+    <img src="${catSrc(cat)}" alt="" style="width:min(220px,34vw)"></div>
+    <div class="qnav" style="justify-content:flex-start"><button class="btn b-or big" id="qAgain">Пройти ещё раз</button><button class="btn b-wh big" id="qBack">К тир-листу</button><a class="btn b-nv big" href="${TG}" target="_blank" rel="noopener">Больше практики в Telegram</a></div>`;
+  $('#qAgain').onclick=startQuiz;$('#qBack').onclick=openFinal;
+}
+}
+</script>
+</body>
+</html>
